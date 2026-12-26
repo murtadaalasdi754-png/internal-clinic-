@@ -1,1 +1,171 @@
-
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>عيادة الباطنية والقلبية والصدرية</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f766e">
+  <style>
+    :root { --primary: #0f766e; --bg: #f4f7f6; --card: #ffffff; --text: #1e293b; --border: #cbd5e1; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    #lock-screen { position: fixed; inset: 0; background: #0f766e; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; padding: 20px; text-align: center; }
+    #lock-screen input { padding: 12px; font-size: 18px; border-radius: 10px; border: none; text-align: center; width: 200px; margin: 15px 0; }
+    #lock-screen button { padding: 12px 30px; font-size: 16px; border-radius: 10px; border: none; background: #ffffff; color: #0f766e; font-weight: bold; cursor: pointer; }
+    header { background: var(--card); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+    header h1 { margin: 0; font-size: 19px; color: var(--primary); }
+    .badge { background: #334155; color: white; padding: 6px 12px; border-radius: 8px; font-size: 13px; }
+    .container { max-width: 700px; margin: 15px auto; padding: 0 15px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .stat-card { padding: 15px; border-radius: 14px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .stat-green { background: #dcfce7; color: #166534; }
+    .stat-blue { background: #e0f2fe; color: #075985; }
+    .stat-card span { display: block; font-size: 13px; margin-bottom: 5px; }
+    .stat-card strong { font-size: 20px; }
+    .card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    input, textarea, select { width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: #f8fafc; outline: none; }
+    input:focus, textarea:focus { border-color: var(--primary); background: #fff; }
+    .vital-box label { display: block; font-size: 11px; color: #64748b; margin-bottom: 4px; text-align: center; }
+    .vital-box input { text-align: center; font-weight: bold; }
+    .chips-box { border: 1.5px solid #0f766e; border-radius: 12px; padding: 12px; background: #f0fdfa; margin-bottom: 14px; }
+    .chips-title { font-size: 13px; font-weight: bold; color: #0f766e; margin-bottom: 8px; display: block; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip { background: #ffffff; border: 1px solid #0f766e; color: #0f766e; padding: 6px 11px; border-radius: 20px; font-size: 12px; cursor: pointer; transition: 0.2s; user-select: none; }
+    .chip.active { background: #0f766e; color: #ffffff; }
+    .btn-save { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .search-bar { margin-bottom: 12px; }
+    .patient-item { background: white; border-radius: 12px; padding: 14px; margin-bottom: 10px; border-right: 4px solid var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
+    .patient-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 6px; }
+    .patient-vitals { font-size: 12px; background: #f1f5f9; padding: 6px 10px; border-radius: 8px; margin-bottom: 6px; }
+    .patient-diag { font-size: 13px; color: #0f766e; font-weight: 600; }
+    .patient-rx { font-size: 13px; color: #475569; margin-top: 5px; white-space: pre-line; }
+    .btn-del { background: #fee2e2; color: #b91c1c; border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="lock-screen">
+    <h2>عيادة الباطنية والقلبية والصدرية</h2>
+    <p>أدخل الرمز السري للعيادة للدخول</p>
+    <input type="password" id="pin-input" placeholder="••••" inputmode="numeric">
+    <button onclick="unlockApp()">دخول</button>
+  </div>
+  <header>
+    <h1>عيادة الباطنية والقلبية والصدرية</h1>
+    <span class="badge">النظام الداخلي</span>
+  </header>
+  <div class="container">
+    <div class="stats">
+      <div class="stat-card stat-blue"><span>إجمالي المراجعين المسجلين</span><strong id="total-patients">0 مراجع</strong></div>
+      <div class="stat-card stat-green"><span>مراجعو اليوم</span><strong id="today-patients">0 مراجع</strong></div>
+    </div>
+    <div class="card">
+      <div class="grid-2">
+        <input type="text" id="p-name" placeholder="اسم المراجع الثلاثي">
+        <input type="number" id="p-age" placeholder="العمر (سنة)">
+      </div>
+      <div class="grid-2">
+        <input type="tel" id="p-phone" placeholder="رقم الهاتف">
+        <input type="text" id="p-complaint" placeholder="الشكوى الرئيسية (ضيق نفس، ألم صدر...)">
+      </div>
+      <div class="grid-4">
+        <div class="vital-box"><label>الضغط BP</label><input type="text" id="v-bp" placeholder="120/80"></div>
+        <div class="vital-box"><label>النبض HR</label><input type="number" id="v-hr" placeholder="75"></div>
+        <div class="vital-box"><label>الأكسجين SpO₂</label><input type="number" id="v-spo2" placeholder="98%"></div>
+        <div class="vital-box"><label>الحرارة Temp</label><input type="number" step="0.1" id="v-temp" placeholder="37.0"></div>
+      </div>
+      <div class="chips-box">
+        <span class="chips-title">التشخيص والأمراض المزمنة (اضغط للاختيار):</span>
+        <div class="chips" id="diag-chips">
+          <div class="chip" onclick="toggleChip(this)">HTN (ارتفاع ضغط)</div>
+          <div class="chip" onclick="toggleChip(this)">DM (سكري)</div>
+          <div class="chip" onclick="toggleChip(this)">IHD (قصور شرايين)</div>
+          <div class="chip" onclick="toggleChip(this)">HF (عجز قلب)</div>
+          <div class="chip" onclick="toggleChip(this)">Arrhythmia (اضطراب نظم)</div>
+          <div class="chip" onclick="toggleChip(this)">Asthma (ربو قصبي)</div>
+          <div class="chip" onclick="toggleChip(this)">COPD (انسداد رئوي)</div>
+          <div class="chip" onclick="toggleChip(this)">Pneumonia (التهاب رئة)</div>
+          <div class="chip" onclick="toggleChip(this)">GERD (ارتجاع مريئي)</div>
+          <div class="chip" onclick="toggleChip(this)">IBS (قولون عصبي)</div>
+        </div>
+      </div>
+      <div class="chips-box" style="border-color: #0369a1; background: #f0f9ff;">
+        <span class="chips-title" style="color: #0369a1;">الفحوصات القلبية والصدرية:</span>
+        <div class="chips" id="test-chips">
+          <div class="chip" style="border-color:#0369a1; color:#0369a1;" onclick="toggleChip(this)">ECG (تخطيط قلب)</div>
+          <div class="chip" style="border-color:#0369a1; color:#0369a1;" onclick="toggleChip(this)">Echo (إيكو القلب)</div>
+          <div class="chip" style="border-color:#0369a1; color:#0369a1;" onclick="toggleChip(this)">Chest X-Ray (أشعة صدر)</div>
+          <div class="chip" style="border-color:#0369a1; color:#0369a1;" onclick="toggleChip(this)">Chest CT (مفراس صدر)</div>
+          <div class="chip" style="border-color:#0369a1; color:#0369a1;" onclick="toggleChip(this)">Troponin / D-Dimer</div>
+          <div class="chip" style="border-color:#0369a1; color:#0369a1;" onclick="toggleChip(this)">HbA1c & Lipid Profile</div>
+        </div>
+      </div>
+      <textarea id="p-rx" rows="3" placeholder="العلاج والوصفة الطبية (الروشتة) وملاحظات الطبيب..."></textarea>
+      <br><br>
+      <button class="btn-save" onclick="savePatient()">حفظ ملف المراجع</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="search-input" onkeyup="renderPatients()" placeholder="🔍 ابحث باسم المراجع أو رقم الهاتف...">
+    </div>
+    <div id="patients-list"></div>
+  </div>
+  <script>
+    const CLINIC_PIN = "1234";
+    function unlockApp() {
+      if (document.getElementById('pin-input').value === CLINIC_PIN) {
+        document.getElementById('lock-screen').style.display = 'none';
+        sessionStorage.setItem('unlocked', 'true');
+      } else { alert('الرمز السري غير صحيح'); }
+    }
+    if (sessionStorage.getItem('unlocked') === 'true') document.getElementById('lock-screen').style.display = 'none';
+    function toggleChip(el) { el.classList.toggle('active'); }
+    let patients = JSON.parse(localStorage.getItem('internal_clinic_patients') || '[]');
+    function savePatient() {
+      const name = document.getElementById('p-name').value.trim();
+      if (!name) return alert('يرجى إدخال اسم المراجع');
+      const diags = Array.from(document.querySelectorAll('#diag-chips .chip.active')).map(c => c.innerText);
+      const tests = Array.from(document.querySelectorAll('#test-chips .chip.active')).map(c => c.innerText);
+      patients.unshift({
+        id: Date.now(), date: new Date().toLocaleDateString('en-CA'), name,
+        age: document.getElementById('p-age').value, phone: document.getElementById('p-phone').value,
+        complaint: document.getElementById('p-complaint').value, bp: document.getElementById('v-bp').value || '-',
+        hr: document.getElementById('v-hr').value || '-', spo2: document.getElementById('v-spo2').value || '-',
+        temp: document.getElementById('v-temp').value || '-', diags, tests, rx: document.getElementById('p-rx').value
+      });
+      localStorage.setItem('internal_clinic_patients', JSON.stringify(patients));
+      ['p-name','p-age','p-phone','p-complaint','v-bp','v-hr','v-spo2','v-temp','p-rx'].forEach(id => document.getElementById(id).value = '');
+      document.querySelectorAll('.chip.active').forEach(c => c.classList.remove('active'));
+      renderPatients();
+    }
+    function deletePatient(id) {
+      if (confirm('هل أنت متأكد من حذف سجل هذا المراجع؟')) {
+        patients = patients.filter(p => p.id !== id);
+        localStorage.setItem('internal_clinic_patients', JSON.stringify(patients));
+        renderPatients();
+      }
+    }
+    function renderPatients() {
+      const query = document.getElementById('search-input').value.toLowerCase();
+      const today = new Date().toLocaleDateString('en-CA');
+      document.getElementById('total-patients').innerText = patients.length + ' مراجع';
+      document.getElementById('today-patients').innerText = patients.filter(p => p.date === today).length + ' مراجع';
+      const list = document.getElementById('patients-list');
+      list.innerHTML = '';
+      patients.filter(p => p.name.toLowerCase().includes(query) || p.phone.includes(query)).forEach(p => {
+        list.innerHTML += `<div class="patient-item">
+          <div class="patient-header"><span>${p.name} (${p.age ? p.age + ' سنة' : ''})</span><div><span style="font-size:12px; color:#64748b; margin-left:8px;">${p.date}</span><button class="btn-del" onclick="deletePatient(${p.id})">حذف</button></div></div>
+          <div class="patient-vitals"><strong>الضغط:</strong> ${p.bp} | <strong>النبض:</strong> ${p.hr} | <strong>الأكسجين:</strong> ${p.spo2}% | <strong>الحرارة:</strong> ${p.temp}</div>
+          ${p.complaint ? `<div style="font-size:13px; margin-bottom:4px;"><strong>الشكوى:</strong> ${p.complaint}</div>` : ''}
+          ${p.diags.length ? `<div class="patient-diag">التشخيص: ${p.diags.join(' ، ')}</div>` : ''}
+          ${p.tests.length ? `<div style="font-size:12px; color:#0369a1; margin-top:3px;">الفحوصات: ${p.tests.join(' ، ')}</div>` : ''}
+          ${p.rx ? `<div class="patient-rx"><strong>العلاج:</strong>\n${p.rx}</div>` : ''}
+        </div>`;
+      });
+    }
+    renderPatients();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
