@@ -7,9 +7,14 @@
   "theme_color": "#0f766e",
   "icons": [
     {
-      "src": "IMG_cfb4cfb7-fbb0-4f9c-a65d-e3d1241a8d2b.jpg",
-      "sizes": "192x192 512x512",
-      "type": "image/jpeg"
+      "src": "launchericon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "launchericon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }
