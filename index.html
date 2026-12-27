@@ -88,6 +88,8 @@
       <div class="nav-item active" id="nav-patients" onclick="goTab('patients')"><span>ملفات المرضى</span><div class="nav-icon-box">👥</div></div>
       <div class="nav-item" id="nav-new" onclick="goTab('new')"><span>فتح ملف جديد</span><div class="nav-icon-box">➕</div></div>
       <div class="nav-item" id="nav-echo" onclick="goTab('echo')"><span>بنك تشخيصات الإيكو</span><div class="nav-icon-box">💓</div></div>
+      <div class="nav-item" id="nav-reps" onclick="goTab('reps')"><span>مندوبو الشركات</span><div class="nav-icon-box">💼</div></div>
+      <div class="nav-item" id="nav-stats" onclick="goTab('stats')"><span>الجرد والحسابات</span><div class="nav-icon-box">📊</div></div>
       <div class="nav-item" id="nav-backup" onclick="goTab('backup')"><span>النسخ الاحتياطي</span><div class="nav-icon-box">⚙️</div></div>
     </div>
     <div class="sys-status-card">
@@ -130,7 +132,10 @@
           <div class="vital-box"><span>الأكسجين</span><input type="number" id="v-spo2" placeholder="98"></div>
           <div class="vital-box"><span>الحرارة</span><input type="number" step="0.1" id="v-temp" placeholder="37.0"></div>
         </div>
-        <input type="text" id="v-complaint" placeholder="الشكوى والملاحظات السريرية..." style="margin-bottom:10px;">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input type="text" id="v-complaint" placeholder="الشكوى والملاحظات السريرية...">
+          <input type="number" id="v-fee" placeholder="أجر الكشفية (د.ع) مثلاً: 25000">
+        </div>
         <div style="background:var(--bg-dark); padding:10px; border-radius:12px; border:1px solid var(--border); margin-bottom:10px;">
           <label>💓 بحث سريع في تشخيصات الإيكو الجاهزة لإدراجها:</label>
           <input type="text" id="quick-echo-search" onkeyup="filterQuickEcho()" placeholder="اكتب عنوان تشخيص الإيكو...">
@@ -157,7 +162,6 @@
         <button class="btn-gold" style="width:100%; padding:14px; margin-top:8px;" onclick="createPatientFile()">إنشاء الملف وفتحه</button>
       </div>
     </div>
-
     <div id="sec-echo" class="section">
       <div class="card">
         <h3 class="card-title">💓 بنك تشخيصات الإيكو (Echo Templates)</h3>
@@ -170,6 +174,48 @@
         <textarea id="echo-body" rows="4" placeholder="اكتب نص تقرير الإيكو الكامل هنا..." style="margin-bottom:10px;"></textarea>
         <button class="btn-gold" style="width:100%; padding:12px;" onclick="saveEchoTemplate()">حفظ في بنك الإيكو</button>
       </div>
+    </div>
+
+    <div id="sec-reps" class="section">
+      <div class="card">
+        <h3 class="card-title">💼 تسجيل زيارة مندوب شركة أدوية</h3>
+        <div class="grid-2">
+          <div><label>اسم المندوب *</label><input type="text" id="rep-name" placeholder="اسم المندوب"></div>
+          <div><label>اسم الشركة الدوائية *</label><input type="text" id="rep-company" placeholder="مثلاً: AstraZeneca, Novartis..."></div>
+        </div>
+        <div class="grid-2">
+          <div><label>تاريخ الزيارة</label><input type="date" id="rep-date"></div>
+          <div><label>رقم هاتف المندوب</label><input type="tel" id="rep-phone" placeholder="07XX XXX XXXX"></div>
+        </div>
+        <textarea id="rep-notes" rows="2" placeholder="الأدوية التي تم طرحها أو العينات والملاحظات..." style="margin-bottom:10px;"></textarea>
+        <button class="btn-gold" style="width:100%; padding:12px;" onclick="saveRepVisit()">💾 حفظ زيارة المندوب</button>
+      </div>
+      <div class="card" style="padding:12px;">
+        <input type="text" id="search-rep" onkeyup="renderReps()" placeholder="🔍 ابحث باسم المندوب أو الشركة...">
+      </div>
+      <div id="reps-list"></div>
+    </div>
+
+    <div id="sec-stats" class="section">
+      <div class="card">
+        <h3 class="card-title">📊 الجرد المالي وعدد المراجعين</h3>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label>نوع الجرد:</label>
+            <select id="stat-type" onchange="renderStats()">
+              <option value="day">جرد يومي (حسب التاريخ)</option>
+              <option value="month">جرد شهري (حسب الشهر)</option>
+              <option value="year">جرد سنوي (حسب السنة)</option>
+            </select>
+          </div>
+          <div><label>اختر التاريخ / الشهر / السنة:</label><input type="date" id="stat-date" onchange="renderStats()"></div>
+        </div>
+        <div class="grid-2">
+          <div class="vital-box" style="padding:14px;"><span>عدد الزيارات</span><strong id="stat-visits-count" style="font-size:22px; color:var(--gold);">0</strong></div>
+          <div class="vital-box" style="padding:14px;"><span>إجمالي الإيرادات</span><strong id="stat-total-fee" style="font-size:20px; color:var(--green);">0</strong></div>
+        </div>
+      </div>
+      <div id="stat-details-list"></div>
     </div>
 
     <div id="sec-backup" class="section">
@@ -188,12 +234,7 @@
   </div>
   <script>
     const CLINIC_PIN = "1234";
-    function unlockApp() {
-      if (document.getElementById('pin-input').value === CLINIC_PIN) {
-        document.getElementById('lock-screen').style.display = 'none';
-        sessionStorage.setItem('unlocked', 'true');
-      } else alert('الرمز السري غير صحيح');
-    }
+    function unlockApp() { if (document.getElementById('pin-input').value === CLINIC_PIN) { document.getElementById('lock-screen').style.display = 'none'; sessionStorage.setItem('unlocked', 'true'); } else alert('الرمز السري غير صحيح'); }
     if (sessionStorage.getItem('unlocked') === 'true') document.getElementById('lock-screen').style.display = 'none';
     function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('open'); }
     function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); }
@@ -207,9 +248,12 @@
       document.getElementById('overlay').classList.remove('open');
       if (tab === 'patients') renderPatientsList();
       if (tab === 'echo') renderEchoBank();
+      if (tab === 'reps') { document.getElementById('rep-date').value = new Date().toLocaleDateString('en-CA'); renderReps(); }
+      if (tab === 'stats') { document.getElementById('stat-date').value = new Date().toLocaleDateString('en-CA'); renderStats(); }
     }
 
     let db = JSON.parse(localStorage.getItem('clinic_profiles_db') || '[]');
+    let repsDb = JSON.parse(localStorage.getItem('clinic_reps_db') || '[]');
     let defaultEchos = [
       { id: 1, title: "Normal Echo (إيكو طبيعي)", body: "Normal LV size and systolic function (EF = 65%). Normal valves morphology and function. No pericardial effusion. Normal RV size and function." },
       { id: 2, title: "LVH + Diastolic Dysfunction", body: "Concentric LV hypertrophy with preserved systolic function (EF = 60%). Grade I diastolic dysfunction. Normal valves." },
@@ -220,6 +264,7 @@
 
     function saveDB() { localStorage.setItem('clinic_profiles_db', JSON.stringify(db)); }
     function saveEchoDB() { localStorage.setItem('clinic_echo_bank', JSON.stringify(echoBank)); }
+    function saveRepsDB() { localStorage.setItem('clinic_reps_db', JSON.stringify(repsDb)); }
 
     function createPatientFile() {
       const name = document.getElementById('new-name').value.trim();
@@ -236,7 +281,7 @@
         <div class="card" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="openPatientProfile(${p.id})">
           <div><strong style="color:var(--gold); font-size:16px;">📁 ${p.name}</strong><div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">العمر: ${p.age || '-'} | الهاتف: ${p.phone || '-'} | الزيارات: ${p.visits.length} | الصور: ${p.photos.length}</div></div>
           <span style="color:var(--gold); font-size:18px;">←</span>
-        </div>`).join('') || '<div class="card" style="text-align:center; color:var(--text-muted);">لا توجد ملفات مرضى بعد. اضغط على "+ مراجع جديد".</div>';
+        </div>`).join('') || '<div class="card" style="text-align:center; color:var(--text-muted);">لا توجد ملفات مرضى بعد.</div>';
     }
 
     function openPatientProfile(id) {
@@ -252,6 +297,7 @@
         </div>`;
       renderProfileGallery(p); renderProfileVisits(p); filterQuickEcho();
     }
+
     function handlePhotoUpload(e) {
       const file = e.target.files[0];
       if (!file || !currentPatientId) return;
@@ -273,23 +319,24 @@
       reader.readAsDataURL(file); e.target.value = '';
     }
 
-    function renderProfileGallery(p) {
-      document.getElementById('profile-gallery').innerHTML = p.photos.map(ph => `<div class="gallery-item"><img src="${ph.src}" onclick="viewFullImg('${ph.src}')"><small>${ph.type} (${ph.date})</small></div>`).join('');
-    }
+    function renderProfileGallery(p) { document.getElementById('profile-gallery').innerHTML = p.photos.map(ph => `<div class="gallery-item"><img src="${ph.src}" onclick="viewFullImg('${ph.src}')"><small>${ph.type} (${ph.date})</small></div>`).join(''); }
     function viewFullImg(src) { document.getElementById('modal-img-src').src = src; document.getElementById('img-modal').style.display = 'flex'; }
 
     function addVisitToProfile() {
       const p = db.find(x => x.id === currentPatientId);
       if (!p) return;
-      p.visits.unshift({ id: Date.now(), date: new Date().toLocaleDateString('en-CA'), bp: document.getElementById('v-bp').value || '-', hr: document.getElementById('v-hr').value || '-', spo2: document.getElementById('v-spo2').value || '-', temp: document.getElementById('v-temp').value || '-', complaint: document.getElementById('v-complaint').value, echo: document.getElementById('v-echo-text').value, rx: document.getElementById('v-rx').value });
-      saveDB(); ['v-bp','v-hr','v-spo2','v-temp','v-complaint','v-echo-text','v-rx'].forEach(i => document.getElementById(i).value = '');
+      p.visits.unshift({ id: Date.now(), date: new Date().toLocaleDateString('en-CA'), bp: document.getElementById('v-bp').value || '-', hr: document.getElementById('v-hr').value || '-', spo2: document.getElementById('v-spo2').value || '-', temp: document.getElementById('v-temp').value || '-', complaint: document.getElementById('v-complaint').value, fee: Number(document.getElementById('v-fee').value || 0), echo: document.getElementById('v-echo-text').value, rx: document.getElementById('v-rx').value });
+      saveDB(); ['v-bp','v-hr','v-spo2','v-temp','v-complaint','v-fee','v-echo-text','v-rx'].forEach(i => document.getElementById(i).value = '');
       renderProfileVisits(p);
     }
 
     function renderProfileVisits(p) {
       document.getElementById('profile-visits').innerHTML = p.visits.map(v => `
         <div class="card">
-          <strong style="color:var(--gold); display:block; margin-bottom:8px;">📅 زيارة بتاريخ: ${v.date}</strong>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <strong style="color:var(--gold);">📅 زيارة بتاريخ: ${v.date}</strong>
+            ${v.fee ? `<span style="color:var(--green); font-size:12.5px; font-weight:700;">${Number(v.fee).toLocaleString()} د.ع</span>` : ''}
+          </div>
           <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">الضغط: <b style="color:var(--text-main)">${v.bp}</b> | النبض: <b style="color:var(--text-main)">${v.hr}</b> | الأكسجين: <b style="color:var(--text-main)">${v.spo2}%</b> | الحرارة: <b style="color:var(--text-main)">${v.temp}</b></div>
           ${v.complaint ? `<div style="font-size:13px; margin-bottom:6px;"><b>الشكوى:</b> ${v.complaint}</div>` : ''}
           ${v.echo ? `<div style="background:var(--bg-dark); padding:10px; border-radius:10px; border-right:3px solid var(--gold); font-size:12.5px; margin-bottom:6px; direction:ltr; text-align:left;"><b>Echo Report:</b><br>${v.echo}</div>` : ''}
@@ -297,7 +344,8 @@
         </div>`).join('');
     }
 
-    function deletePatientFile(id) { if (confirm('هل أنت متأكد من حذف ملف هذا المريض بالكامل؟')) { db = db.filter(x => x.id !== id); saveDB(); goTab('patients'); } }
+    function deletePatientFile(id) { if (confirm('حذف ملف هذا المريض بالكامل؟')) { db = db.filter(x => x.id !== id); saveDB(); goTab('patients'); } }
+
     function saveEchoTemplate() {
       const title = document.getElementById('echo-title').value.trim(), body = document.getElementById('echo-body').value.trim();
       if (!title || !body) return alert('أدخل عنوان ونص تشخيص الإيكو');
@@ -308,20 +356,3 @@
       const q = (document.getElementById('search-echo').value || '').toLowerCase();
       document.getElementById('echo-bank-list').innerHTML = echoBank.filter(e => e.title.toLowerCase().includes(q)).map(e => `
         <div style="background:var(--bg-dark); border:1px solid var(--border); padding:12px; border-radius:12px; margin-bottom:8px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><strong style="color:var(--gold);">${e.title}</strong><button class="btn-gold" style="padding:5px 10px; font-size:12px;" onclick="copyText('${e.body.replace(/'/g, "\\'")}')">📋 نسخ النص</button></div>
-          <div style="font-size:12.5px; color:var(--text-muted); direction:ltr; text-align:left;">${e.body}</div>
-        </div>`).join('');
-    }
-    function filterQuickEcho() {
-      const q = (document.getElementById('quick-echo-search')?.value || '').toLowerCase();
-      document.getElementById('quick-echo-results').innerHTML = echoBank.filter(e => e.title.toLowerCase().includes(q)).map(e => `<div class="chip active" onclick="insertEchoToVisit('${e.body.replace(/'/g, "\\'")}')">+ ${e.title}</div>`).join('');
-    }
-    function insertEchoToVisit(text) { const box = document.getElementById('v-echo-text'); box.value = box.value ? box.value + '\n' + text : text; }
-    function copyText(txt) { navigator.clipboard.writeText(txt); alert('تم نسخ نص تشخيص الإيكو!'); }
-    function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ db, echoBank })], { type: 'application/json' })); a.download = 'clinic-backup-' + new Date().toLocaleDateString('en-CA') + '.json'; a.click(); }
-    function importBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { const d = JSON.parse(ev.target.result); if (d.db) { db = d.db; saveDB(); } if (d.echoBank) { echoBank = d.echoBank; saveEchoDB(); } renderPatientsList(); alert('تمت الاستعادة بنجاح!'); }; r.readAsText(f); }
-    renderPatientsList();
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-  </script>
-</body>
-</html>
