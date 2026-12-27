@@ -356,3 +356,56 @@
       const q = (document.getElementById('search-echo').value || '').toLowerCase();
       document.getElementById('echo-bank-list').innerHTML = echoBank.filter(e => e.title.toLowerCase().includes(q)).map(e => `
         <div style="background:var(--bg-dark); border:1px solid var(--border); padding:12px; border-radius:12px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><strong style="color:var(--gold);">${e.title}</strong><button class="btn-gold" style="padding:5px 10px; font-size:12px;" onclick="copyText('${e.body.replace(/'/g, "\\'")}')">📋 نسخ النص</button></div>
+          <div style="font-size:12.5px; color:var(--text-muted); direction:ltr; text-align:left;">${e.body}</div>
+        </div>`).join('');
+    }
+    function filterQuickEcho() {
+      const q = (document.getElementById('quick-echo-search')?.value || '').toLowerCase();
+      document.getElementById('quick-echo-results').innerHTML = echoBank.filter(e => e.title.toLowerCase().includes(q)).map(e => `<div class="chip active" onclick="insertEchoToVisit('${e.body.replace(/'/g, "\\'")}')">+ ${e.title}</div>`).join('');
+    }
+    function insertEchoToVisit(text) { const box = document.getElementById('v-echo-text'); box.value = box.value ? box.value + '\n' + text : text; }
+    function copyText(txt) { navigator.clipboard.writeText(txt); alert('تم نسخ نص تشخيص الإيكو!'); }
+
+    function saveRepVisit() {
+      const name = document.getElementById('rep-name').value.trim(), company = document.getElementById('rep-company').value.trim();
+      if (!name || !company) return alert('يرجى إدخال اسم المندوب والشركة');
+      repsDb.unshift({ id: Date.now(), name, company, date: document.getElementById('rep-date').value || new Date().toLocaleDateString('en-CA'), phone: document.getElementById('rep-phone').value, notes: document.getElementById('rep-notes').value });
+      saveRepsDB(); ['rep-name','rep-company','rep-phone','rep-notes'].forEach(i => document.getElementById(i).value = ''); renderReps();
+    }
+    function renderReps() {
+      const q = (document.getElementById('search-rep').value || '').toLowerCase();
+      document.getElementById('reps-list').innerHTML = repsDb.filter(r => r.name.toLowerCase().includes(q) || r.company.toLowerCase().includes(q)).map(r => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div><strong style="color:var(--gold); font-size:15.5px;">💼 ${r.name} — (${r.company})</strong><div style="font-size:12px; color:var(--text-muted); margin-top:4px;">📅 ${r.date} ${r.phone ? `• 📞 ${r.phone}` : ''}</div></div>
+            <button class="btn-outline" style="color:#ef4444; padding:4px 9px; font-size:11.5px;" onclick="deleteRep(${r.id})">حذف</button>
+          </div>
+          ${r.notes ? `<div style="margin-top:8px; font-size:13px; color:var(--text-main); background:var(--bg-dark); padding:8px; border-radius:8px;">${r.notes}</div>` : ''}
+        </div>`).join('') || '<p style="color:var(--text-muted); text-align:center;">لا توجد زيارات مناديب مسجلة.</p>';
+    }
+    function deleteRep(id) { if (confirm('حذف سجل هذا المندوب؟')) { repsDb = repsDb.filter(x => x.id !== id); saveRepsDB(); renderReps(); } }
+
+    function renderStats() {
+      const type = document.getElementById('stat-type').value;
+      const selected = document.getElementById('stat-date').value || new Date().toLocaleDateString('en-CA');
+      const prefix = type === 'day' ? selected : (type === 'month' ? selected.slice(0, 7) : selected.slice(0, 4));
+      let count = 0, totalFee = 0, html = '';
+      db.forEach(p => p.visits.forEach(v => {
+        if (v.date && v.date.startsWith(prefix)) {
+          count++; const f = Number(v.fee || 0); totalFee += f;
+          html += `<div class="card" style="padding:12px; display:flex; justify-content:space-between; align-items:center;"><div><strong style="color:var(--gold);">${p.name}</strong><div style="font-size:12px; color:var(--text-muted);">📅 ${v.date}</div></div><span style="color:var(--green); font-weight:800;">${f.toLocaleString()} د.ع</span></div>`;
+        }
+      }));
+      document.getElementById('stat-visits-count').innerText = count + ' مراجع';
+      document.getElementById('stat-total-fee').innerText = totalFee.toLocaleString() + ' د.ع';
+      document.getElementById('stat-details-list').innerHTML = html || '<p style="color:var(--text-muted); text-align:center;">لا توجد مراجعات في هذه الفترة.</p>';
+    }
+
+    function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ db, echoBank, repsDb })], { type: 'application/json' })); a.download = 'clinic-backup-' + new Date().toLocaleDateString('en-CA') + '.json'; a.click(); }
+    function importBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { const d = JSON.parse(ev.target.result); if (d.db) { db = d.db; saveDB(); } if (d.echoBank) { echoBank = d.echoBank; saveEchoDB(); } if (d.repsDb) { repsDb = d.repsDb; saveRepsDB(); } renderPatientsList(); alert('تمت الاستعادة بنجاح!'); }; r.readAsText(f); }
+    renderPatientsList();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
