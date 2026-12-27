@@ -5,111 +5,186 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>عيادة الباطنية والقلبية والصدرية</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#121417">
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { --primary: #0f766e; --bg: #f4f7f6; --card: #ffffff; --text: #1e293b; --border: #cbd5e1; }
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
-    #lock-screen { position: fixed; inset: 0; background: #0f766e; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; padding: 20px; text-align: center; }
-    #lock-screen input { padding: 12px; font-size: 18px; border-radius: 10px; border: none; text-align: center; width: 200px; margin: 15px 0; }
-    #lock-screen button { padding: 12px 30px; font-size: 16px; border-radius: 10px; border: none; background: #ffffff; color: #0f766e; font-weight: bold; cursor: pointer; }
-    header { background: var(--card); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
-    header h1 { margin: 0; font-size: 19px; color: var(--primary); }
-    .badge { background: #334155; color: white; padding: 6px 12px; border-radius: 8px; font-size: 13px; }
-    .container { max-width: 700px; margin: 15px auto; padding: 0 15px; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
-    .stat-card { padding: 15px; border-radius: 14px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
-    .stat-green { background: #dcfce7; color: #166534; }
-    .stat-blue { background: #e0f2fe; color: #075985; }
-    .stat-card span { display: block; font-size: 13px; margin-bottom: 5px; }
-    .stat-card strong { font-size: 20px; }
-    .card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); margin-bottom: 18px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-    input, textarea, select { width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: #f8fafc; outline: none; }
-    input:focus, textarea:focus { border-color: var(--primary); background: #fff; }
-    .vital-box label { display: block; font-size: 11px; color: #64748b; margin-bottom: 4px; text-align: center; }
-    .vital-box input { text-align: center; font-weight: bold; }
-    .chips-box { border: 1.5px solid #0f766e; border-radius: 12px; padding: 12px; background: #f0fdfa; margin-bottom: 14px; }
-    .chips-title { font-size: 13px; font-weight: bold; color: #0f766e; margin-bottom: 8px; display: block; }
+    :root { --bg-dark: #121417; --bg-sidebar: #181a1f; --bg-card: #1e2026; --gold: #e2c07d; --gold-dim: rgba(226, 192, 125, 0.14); --text-main: #f3f4f6; --text-muted: #9ca3af; --border: #2a2d35; --green: #22c55e; }
+    * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg-dark); color: var(--text-main); min-height: 100vh; }
+    #lock-screen { position: fixed; inset: 0; background: radial-gradient(circle at top, #1f2229 0%, #0d0e11 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; padding: 25px; text-align: center; }
+    .gold-emblem { width: 80px; height: 80px; border-radius: 22px; background: var(--gold-dim); border: 1.5px solid var(--gold); color: var(--gold); font-size: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+    #lock-screen h2 { margin: 0 0 6px; color: var(--gold); font-weight: 800; font-size: 21px; }
+    #lock-screen input { padding: 13px; font-size: 22px; letter-spacing: 8px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--gold); text-align: center; width: 210px; margin: 16px 0; outline: none; }
+    #lock-screen button { padding: 13px 45px; font-size: 16px; border-radius: 14px; border: none; background: var(--gold); color: #121417; font-weight: 800; cursor: pointer; }
+    header { background: var(--bg-sidebar); padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .menu-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--gold); width: 42px; height: 42px; border-radius: 12px; font-size: 20px; cursor: pointer; }
+    .btn-outline { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); padding: 8px 13px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-gold { background: var(--gold); color: #121417; border: none; padding: 9px 15px; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 900; display: none; backdrop-filter: blur(3px); }
+    .sidebar-overlay.open { display: block; }
+    .sidebar { position: fixed; top: 0; right: -300px; width: 280px; height: 100vh; background: var(--bg-sidebar); border-left: 1px solid var(--border); z-index: 1000; transition: 0.3s ease; display: flex; flex-direction: column; padding: 20px 15px; overflow-y: auto; }
+    .sidebar.open { right: 0; }
+    .brand-box { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .brand-icon { width: 46px; height: 46px; border-radius: 14px; background: var(--gold-dim); border: 1px solid rgba(226,192,125,0.4); color: var(--gold); font-size: 22px; display: flex; align-items: center; justify-content: center; }
+    .nav-list { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 10px 12px; border-radius: 14px; color: var(--text-muted); font-size: 14.5px; font-weight: 600; cursor: pointer; }
+    .nav-item.active { color: var(--gold); font-weight: 800; }
+    .nav-icon-box { width: 36px; height: 36px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .nav-item.active .nav-icon-box { background: var(--gold); color: #121417; border-color: var(--gold); }
+    .sys-status-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 14px; font-size: 12px; }
+    .dot-green { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-left: 6px; }
+    .container { max-width: 850px; margin: 16px auto; padding: 0 15px 50px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .card-title { color: var(--gold); font-size: 15.5px; font-weight: 800; margin: 0 0 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
+    input, textarea, select { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-dark); color: var(--text-main); font-size: 14px; outline: none; }
+    input:focus, textarea:focus { border-color: var(--gold); }
+    .vital-box { background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; padding: 7px 4px; text-align: center; }
+    .vital-box span { font-size: 11px; color: var(--text-muted); display: block; }
+    .vital-box input { border: none; text-align: center; font-size: 15px; font-weight: 800; color: var(--gold); padding: 3px; }
     .chips { display: flex; flex-wrap: wrap; gap: 7px; }
-    .chip { background: #ffffff; border: 1px solid #0f766e; color: #0f766e; padding: 6px 11px; border-radius: 20px; font-size: 12px; cursor: pointer; transition: 0.2s; user-select: none; }
-    .chip.active { background: #0f766e; color: #ffffff; }
-    .btn-save { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
-    .search-bar { margin-bottom: 12px; }
-    .patient-item { background: white; border-radius: 12px; padding: 14px; margin-bottom: 10px; border-right: 4px solid var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
-    .patient-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 6px; }
-    .patient-vitals { font-size: 12px; background: #f1f5f9; padding: 6px 10px; border-radius: 8px; margin-bottom: 6px; }
-    .patient-diag { font-size: 13px; color: #0f766e; font-weight: 600; }
-    .patient-rx { font-size: 13px; color: #475569; margin-top: 5px; white-space: pre-line; }
-    .btn-del { background: #fee2e2; color: #b91c1c; border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .chip { background: var(--bg-dark); border: 1px solid var(--border); color: var(--text-muted); padding: 6px 12px; border-radius: 10px; font-size: 12.5px; cursor: pointer; }
+    .chip.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); font-weight: 700; }
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .gallery-item { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); aspect-ratio: 1; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+    .gallery-item small { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.75); color: var(--gold); font-size: 10px; padding: 3px; text-align: center; }
+    .img-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 9500; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 15px; }
+    .img-modal img { max-width: 100%; max-height: 80vh; border-radius: 12px; }
+    .tag { display: inline-block; background: var(--gold-dim); color: var(--gold); padding: 3px 9px; border-radius: 8px; font-size: 11.5px; margin: 2px; }
   </style>
 </head>
 <body>
   <div id="lock-screen">
+    <div class="gold-emblem">🩺</div>
     <h2>عيادة الباطنية والقلبية والصدرية</h2>
-    <p>أدخل الرمز السري للعيادة للدخول</p>
+    <p style="color:var(--text-muted); font-size:13px;">نظام الملفات الطبية الإلكترونية</p>
     <input type="password" id="pin-input" placeholder="••••" inputmode="numeric">
-    <button onclick="unlockApp()">دخول</button>
+    <button onclick="unlockApp()">دخول النظام</button>
   </div>
+
   <header>
-    <h1>عيادة الباطنية والقلبية والصدرية</h1>
-    <span class="badge">النظام الداخلي</span>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-gold" onclick="goTab('new')">+ مراجع جديد</button>
+      <button class="btn-outline" onclick="toggleFullScreen()">ملء الشاشة</button>
+    </div>
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
   </header>
+
+  <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-box">
+      <div style="text-align:left;">
+        <h3 style="margin:0; font-size:16px;">عيادة الباطنية</h3>
+        <span style="font-size:12px; color:var(--text-muted);">القلبية والصدرية</span>
+      </div>
+      <div class="brand-icon">🩺</div>
+    </div>
+    <div class="nav-list">
+      <div class="nav-item active" id="nav-patients" onclick="goTab('patients')"><span>ملفات المرضى</span><div class="nav-icon-box">👥</div></div>
+      <div class="nav-item" id="nav-new" onclick="goTab('new')"><span>فتح ملف جديد</span><div class="nav-icon-box">➕</div></div>
+      <div class="nav-item" id="nav-echo" onclick="goTab('echo')"><span>بنك تشخيصات الإيكو</span><div class="nav-icon-box">💓</div></div>
+      <div class="nav-item" id="nav-backup" onclick="goTab('backup')"><span>النسخ الاحتياطي</span><div class="nav-icon-box">⚙️</div></div>
+    </div>
+    <div class="sys-status-card">
+      <div style="font-weight:700; margin-bottom:4px;"><span class="dot-green"></span>النظام يعمل محلياً</div>
+      <div style="color:var(--text-muted); font-size:11px;">كل الملفات والصور محفوظة على هذا الجهاز</div>
+    </div>
+  </aside>
+
   <div class="container">
-    <div class="stats">
-      <div class="stat-card stat-blue"><span>إجمالي المراجعين المسجلين</span><strong id="total-patients">0 مراجع</strong></div>
-      <div class="stat-card stat-green"><span>مراجعو اليوم</span><strong id="today-patients">0 مراجع</strong></div>
+    <div id="sec-patients" class="section active">
+      <div class="card" style="padding:12px;">
+        <input type="text" id="search-patient" onkeyup="renderPatientsList()" placeholder="🔍 ابحث باسم المريض أو رقم الهاتف لفتح ملفه...">
+      </div>
+      <div id="patients-cards"></div>
     </div>
-    <div class="card">
-      <div class="grid-2">
-        <input type="text" id="p-name" placeholder="اسم المراجع الثلاثي">
-        <input type="number" id="p-age" placeholder="العمر (سنة)">
-      </div>
-      <div class="grid-2">
-        <input type="tel" id="p-phone" placeholder="رقم الهاتف">
-        <input type="text" id="p-complaint" placeholder="الشكوى الرئيسية (ضيق نفس، ألم صدر...)">
-      </div>
-      <div class="grid-4">
-        <div class="vital-box"><label>الضغط BP</label><input type="text" id="v-bp" placeholder="120/80"></div>
-        <div class="vital-box"><label>النبض HR</label><input type="number" id="v-hr" placeholder="75"></div>
-        <div class="vital-box"><label>الأكسجين SpO₂</label><input type="number" id="v-spo2" placeholder="98%"></div>
-        <div class="vital-box"><label>الحرارة Temp</label><input type="number" step="0.1" id="v-temp" placeholder="37.0"></div>
-      </div>
-      <div class="chips-box">
-        <span class="chips-title">التشخيص والأمراض المزمنة (اضغط للاختيار):</span>
-        <div class="chips" id="diag-chips">
-          <div class="chip" onclick="toggleChip(this)">HTN (ارتفاع ضغط)</div>
-          <div class="chip" onclick="toggleChip(this)">DM (سكري)</div>
-          <div class="chip" onclick="toggleChip(this)">IHD (قصور شرايين)</div>
-          <div class="chip" onclick="toggleChip(this)">HF (عجز قلب)</div>
-          <div class="chip" onclick="toggleChip(this)">Arrhythmia (اضطراب نظم)</div>
-          <div class="chip" onclick="toggleChip(this)">Asthma (ربو قصبي)</div>
-          <div class="chip" onclick="toggleChip(this)">COPD (انسداد رئوي)</div>
-          <div class="chip" onclick="toggleChip(this)">Pneumonia (التهاب رئة)</div>
-          <div class="chip" onclick="toggleChip(this)">GERD (ارتجاع مريئي)</div>
-          <div class="chip" onclick="toggleChip(this)">IBS (قولون عصبي)</div>
+    <div id="sec-profile" class="section">
+      <button class="btn-outline" style="margin-bottom:12px;" onclick="goTab('patients')">→ العودة لقائمة المرضى</button>
+      <div id="profile-header-card" class="card"></div>
+
+      <div class="card">
+        <h3 class="card-title">📷 تصوير وإرفاق (راجيتة، تخطيط ECG، تحاليل)</h3>
+        <div class="grid-2">
+          <select id="photo-type">
+            <option value="راجيتة (وصفة)">📄 راجيتة (وصفة)</option>
+            <option value="تخطيط قلب ECG">💓 تخطيط قلب ECG</option>
+            <option value="تحاليل مختبرية">🧪 تحاليل مختبرية</option>
+            <option value="أشعة / مفراس صدر">🫁 أشعة / مفراس صدر</option>
+          </select>
+          <button class="btn-gold" onclick="document.getElementById('camera-input').click()">📸 فتح الكاميرا / الاستوديو</button>
         </div>
+        <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoUpload(event)">
+        <div id="profile-gallery" class="gallery"></div>
       </div>
-      <div class="chips-box" style="border-color: #0369a1; background: #f0f9ff;">
-        <span class="chips-title" style="color: #0369a1;">الفحوصات القلبية والصدرية:</span>
-        <div class="chips" id="test-chips">
-          <div class="chip" style="border-color:#0369a1; color:#0369a1;" onclick="toggleChip(this)">ECG (تخطيط قلب)</div>
-          <div class="chip" style="border-color:#0369a1; color:#0369a1;" onclick="toggleChip(this)">Echo (إيكو القلب)</div>
-          <div class="chip" style="border-color:#0369a1; color:#0369a1;" onclick="toggleChip(this)">Chest X-Ray (أشعة صدر)</div>
-          <div class="chip" style="border-color:#0369a1; color:#0369a1;" onclick="toggleChip(this)">Chest CT (مفراس صدر)</div>
-          <div class="chip" style="border-color:#0369a1; color:#0369a1;" onclick="toggleChip(this)">Troponin / D-Dimer</div>
-          <div class="chip" style="border-color:#0369a1; color:#0369a1;" onclick="toggleChip(this)">HbA1c & Lipid Profile</div>
+
+      <div class="card">
+        <h3 class="card-title">🩺 تسجيل زيارة / فحص جديد في هذا الملف</h3>
+        <div class="grid-4" style="margin-bottom:10px;">
+          <div class="vital-box"><span>الضغط BP</span><input type="text" id="v-bp" placeholder="120/80"></div>
+          <div class="vital-box"><span>النبض HR</span><input type="number" id="v-hr" placeholder="76"></div>
+          <div class="vital-box"><span>الأكسجين</span><input type="number" id="v-spo2" placeholder="98"></div>
+          <div class="vital-box"><span>الحرارة</span><input type="number" step="0.1" id="v-temp" placeholder="37.0"></div>
         </div>
+        <input type="text" id="v-complaint" placeholder="الشكوى والملاحظات السريرية..." style="margin-bottom:10px;">
+        <div style="background:var(--bg-dark); padding:10px; border-radius:12px; border:1px solid var(--border); margin-bottom:10px;">
+          <label>💓 بحث سريع في تشخيصات الإيكو الجاهزة لإدراجها:</label>
+          <input type="text" id="quick-echo-search" onkeyup="filterQuickEcho()" placeholder="اكتب عنوان تشخيص الإيكو...">
+          <div id="quick-echo-results" class="chips" style="margin-top:8px;"></div>
+        </div>
+        <textarea id="v-echo-text" rows="3" placeholder="تقرير الإيكو (Echo Report)..." style="margin-bottom:10px;"></textarea>
+        <textarea id="v-rx" rows="3" placeholder="العلاج والراجيتة (Rx)..." style="margin-bottom:10px;"></textarea>
+        <button class="btn-gold" style="width:100%; padding:13px;" onclick="addVisitToProfile()">💾 حفظ الزيارة في ملف المريض</button>
       </div>
-      <textarea id="p-rx" rows="3" placeholder="العلاج والوصفة الطبية (الروشتة) وملاحظات الطبيب..."></textarea>
-      <br><br>
-      <button class="btn-save" onclick="savePatient()">حفظ ملف المراجع</button>
+      <div id="profile-visits"></div>
     </div>
-    <div class="search-bar">
-      <input type="text" id="search-input" onkeyup="renderPatients()" placeholder="🔍 ابحث باسم المراجع أو رقم الهاتف...">
+
+    <div id="sec-new" class="section">
+      <div class="card">
+        <h3 class="card-title">➕ إنشاء ملف طبي جديد لمراجع</h3>
+        <div class="grid-2">
+          <div><label>اسم المراجع الثلاثي *</label><input type="text" id="new-name" placeholder="الاسم الكامل"></div>
+          <div><label>العمر</label><input type="number" id="new-age" placeholder="سنة"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>رقم الهاتف</label><input type="tel" id="new-phone" placeholder="07XX XXX XXXX"></div>
+          <div><label>الأمراض المزمنة</label><input type="text" id="new-chronic" placeholder="ضغط، سكري، ربو..."></div>
+        </div>
+        <button class="btn-gold" style="width:100%; padding:14px; margin-top:8px;" onclick="createPatientFile()">إنشاء الملف وفتحه</button>
+      </div>
     </div>
-    <div id="patients-list"></div>
+
+    <div id="sec-echo" class="section">
+      <div class="card">
+        <h3 class="card-title">💓 بنك تشخيصات الإيكو (Echo Templates)</h3>
+        <input type="text" id="search-echo" onkeyup="renderEchoBank()" placeholder="🔍 ابحث بعنوان تشخيص الإيكو..." style="margin-bottom:12px;">
+        <div id="echo-bank-list"></div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">➕ إضافة قالب تشخيص إيكو جديد</h3>
+        <input type="text" id="echo-title" placeholder="عنوان التشخيص (مثلاً: LVH / تضخم البطين)" style="margin-bottom:8px;">
+        <textarea id="echo-body" rows="4" placeholder="اكتب نص تقرير الإيكو الكامل هنا..." style="margin-bottom:10px;"></textarea>
+        <button class="btn-gold" style="width:100%; padding:12px;" onclick="saveEchoTemplate()">حفظ في بنك الإيكو</button>
+      </div>
+    </div>
+
+    <div id="sec-backup" class="section">
+      <div class="card">
+        <h3 class="card-title">⚙️ النسخ الاحتياطي للملفات والصور</h3>
+        <button class="btn-gold" style="width:100%; padding:13px; margin-bottom:10px;" onclick="exportBackup()">⬇️ تنزيل نسخة احتياطية كاملة</button>
+        <button class="btn-outline" style="width:100%; padding:13px;" onclick="document.getElementById('imp-file').click()">⬆️ استعادة نسخة احتياطية</button>
+        <input type="file" id="imp-file" style="display:none;" onchange="importBackup(event)">
+      </div>
+    </div>
+  </div>
+
+  <div class="img-modal" id="img-modal" onclick="this.style.display='none'">
+    <img id="modal-img-src" src="">
+    <p style="color:var(--gold); margin-top:10px;">اضغط في أي مكان للإغلاق</p>
   </div>
   <script>
     const CLINIC_PIN = "1234";
@@ -117,54 +192,135 @@
       if (document.getElementById('pin-input').value === CLINIC_PIN) {
         document.getElementById('lock-screen').style.display = 'none';
         sessionStorage.setItem('unlocked', 'true');
-      } else { alert('الرمز السري غير صحيح'); }
+      } else alert('الرمز السري غير صحيح');
     }
     if (sessionStorage.getItem('unlocked') === 'true') document.getElementById('lock-screen').style.display = 'none';
-    function toggleChip(el) { el.classList.toggle('active'); }
-    let patients = JSON.parse(localStorage.getItem('internal_clinic_patients') || '[]');
-    function savePatient() {
-      const name = document.getElementById('p-name').value.trim();
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('open'); }
+    function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); }
+    function goTab(tab) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('sec-' + tab).classList.add('active');
+      const nav = document.getElementById('nav-' + tab);
+      if (nav) nav.classList.add('active');
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('open');
+      if (tab === 'patients') renderPatientsList();
+      if (tab === 'echo') renderEchoBank();
+    }
+
+    let db = JSON.parse(localStorage.getItem('clinic_profiles_db') || '[]');
+    let defaultEchos = [
+      { id: 1, title: "Normal Echo (إيكو طبيعي)", body: "Normal LV size and systolic function (EF = 65%). Normal valves morphology and function. No pericardial effusion. Normal RV size and function." },
+      { id: 2, title: "LVH + Diastolic Dysfunction", body: "Concentric LV hypertrophy with preserved systolic function (EF = 60%). Grade I diastolic dysfunction. Normal valves." },
+      { id: 3, title: "Dilated Cardiomyopathy / Low EF", body: "Dilated LV with global hypokinesia and reduced systolic function (EF = 35%). Mild-to-moderate MR. Mild PH." }
+    ];
+    let echoBank = JSON.parse(localStorage.getItem('clinic_echo_bank') || JSON.stringify(defaultEchos));
+    let currentPatientId = null;
+
+    function saveDB() { localStorage.setItem('clinic_profiles_db', JSON.stringify(db)); }
+    function saveEchoDB() { localStorage.setItem('clinic_echo_bank', JSON.stringify(echoBank)); }
+
+    function createPatientFile() {
+      const name = document.getElementById('new-name').value.trim();
       if (!name) return alert('يرجى إدخال اسم المراجع');
-      const diags = Array.from(document.querySelectorAll('#diag-chips .chip.active')).map(c => c.innerText);
-      const tests = Array.from(document.querySelectorAll('#test-chips .chip.active')).map(c => c.innerText);
-      patients.unshift({
-        id: Date.now(), date: new Date().toLocaleDateString('en-CA'), name,
-        age: document.getElementById('p-age').value, phone: document.getElementById('p-phone').value,
-        complaint: document.getElementById('p-complaint').value, bp: document.getElementById('v-bp').value || '-',
-        hr: document.getElementById('v-hr').value || '-', spo2: document.getElementById('v-spo2').value || '-',
-        temp: document.getElementById('v-temp').value || '-', diags, tests, rx: document.getElementById('p-rx').value
-      });
-      localStorage.setItem('internal_clinic_patients', JSON.stringify(patients));
-      ['p-name','p-age','p-phone','p-complaint','v-bp','v-hr','v-spo2','v-temp','p-rx'].forEach(id => document.getElementById(id).value = '');
-      document.querySelectorAll('.chip.active').forEach(c => c.classList.remove('active'));
-      renderPatients();
+      const newP = { id: Date.now(), name, age: document.getElementById('new-age').value, phone: document.getElementById('new-phone').value, chronic: document.getElementById('new-chronic').value, photos: [], visits: [] };
+      db.unshift(newP); saveDB();
+      ['new-name','new-age','new-phone','new-chronic'].forEach(i => document.getElementById(i).value = '');
+      openPatientProfile(newP.id);
     }
-    function deletePatient(id) {
-      if (confirm('هل أنت متأكد من حذف سجل هذا المراجع؟')) {
-        patients = patients.filter(p => p.id !== id);
-        localStorage.setItem('internal_clinic_patients', JSON.stringify(patients));
-        renderPatients();
-      }
+
+    function renderPatientsList() {
+      const q = (document.getElementById('search-patient').value || '').toLowerCase();
+      document.getElementById('patients-cards').innerHTML = db.filter(p => p.name.toLowerCase().includes(q) || (p.phone && p.phone.includes(q))).map(p => `
+        <div class="card" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;" onclick="openPatientProfile(${p.id})">
+          <div><strong style="color:var(--gold); font-size:16px;">📁 ${p.name}</strong><div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">العمر: ${p.age || '-'} | الهاتف: ${p.phone || '-'} | الزيارات: ${p.visits.length} | الصور: ${p.photos.length}</div></div>
+          <span style="color:var(--gold); font-size:18px;">←</span>
+        </div>`).join('') || '<div class="card" style="text-align:center; color:var(--text-muted);">لا توجد ملفات مرضى بعد. اضغط على "+ مراجع جديد".</div>';
     }
-    function renderPatients() {
-      const query = document.getElementById('search-input').value.toLowerCase();
-      const today = new Date().toLocaleDateString('en-CA');
-      document.getElementById('total-patients').innerText = patients.length + ' مراجع';
-      document.getElementById('today-patients').innerText = patients.filter(p => p.date === today).length + ' مراجع';
-      const list = document.getElementById('patients-list');
-      list.innerHTML = '';
-      patients.filter(p => p.name.toLowerCase().includes(query) || p.phone.includes(query)).forEach(p => {
-        list.innerHTML += `<div class="patient-item">
-          <div class="patient-header"><span>${p.name} (${p.age ? p.age + ' سنة' : ''})</span><div><span style="font-size:12px; color:#64748b; margin-left:8px;">${p.date}</span><button class="btn-del" onclick="deletePatient(${p.id})">حذف</button></div></div>
-          <div class="patient-vitals"><strong>الضغط:</strong> ${p.bp} | <strong>النبض:</strong> ${p.hr} | <strong>الأكسجين:</strong> ${p.spo2}% | <strong>الحرارة:</strong> ${p.temp}</div>
-          ${p.complaint ? `<div style="font-size:13px; margin-bottom:4px;"><strong>الشكوى:</strong> ${p.complaint}</div>` : ''}
-          ${p.diags.length ? `<div class="patient-diag">التشخيص: ${p.diags.join(' ، ')}</div>` : ''}
-          ${p.tests.length ? `<div style="font-size:12px; color:#0369a1; margin-top:3px;">الفحوصات: ${p.tests.join(' ، ')}</div>` : ''}
-          ${p.rx ? `<div class="patient-rx"><strong>العلاج:</strong>\n${p.rx}</div>` : ''}
+
+    function openPatientProfile(id) {
+      currentPatientId = id;
+      const p = db.find(x => x.id === id);
+      if (!p) return;
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('sec-profile').classList.add('active');
+      document.getElementById('profile-header-card').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div><h2 style="margin:0; color:var(--gold); font-size:19px;">📁 ملف: ${p.name}</h2><p style="margin:6px 0 0; color:var(--text-muted); font-size:13px;">العمر: <b>${p.age || '-'}</b> سنة | الهاتف: <b>${p.phone || '-'}</b></p>${p.chronic ? `<div style="margin-top:6px;"><span class="tag">الأمراض المزمنة: ${p.chronic}</span></div>` : ''}</div>
+          <button class="btn-outline" style="color:#ef4444;" onclick="deletePatientFile(${p.id})">حذف الملف</button>
         </div>`;
-      });
+      renderProfileGallery(p); renderProfileVisits(p); filterQuickEcho();
     }
-    renderPatients();
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file || !currentPatientId) return;
+      const type = document.getElementById('photo-type').value;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 900 / img.width);
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const p = db.find(x => x.id === currentPatientId);
+          p.photos.unshift({ id: Date.now(), type, date: new Date().toLocaleDateString('en-CA'), src: canvas.toDataURL('image/jpeg', 0.72) });
+          saveDB(); renderProfileGallery(p);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file); e.target.value = '';
+    }
+
+    function renderProfileGallery(p) {
+      document.getElementById('profile-gallery').innerHTML = p.photos.map(ph => `<div class="gallery-item"><img src="${ph.src}" onclick="viewFullImg('${ph.src}')"><small>${ph.type} (${ph.date})</small></div>`).join('');
+    }
+    function viewFullImg(src) { document.getElementById('modal-img-src').src = src; document.getElementById('img-modal').style.display = 'flex'; }
+
+    function addVisitToProfile() {
+      const p = db.find(x => x.id === currentPatientId);
+      if (!p) return;
+      p.visits.unshift({ id: Date.now(), date: new Date().toLocaleDateString('en-CA'), bp: document.getElementById('v-bp').value || '-', hr: document.getElementById('v-hr').value || '-', spo2: document.getElementById('v-spo2').value || '-', temp: document.getElementById('v-temp').value || '-', complaint: document.getElementById('v-complaint').value, echo: document.getElementById('v-echo-text').value, rx: document.getElementById('v-rx').value });
+      saveDB(); ['v-bp','v-hr','v-spo2','v-temp','v-complaint','v-echo-text','v-rx'].forEach(i => document.getElementById(i).value = '');
+      renderProfileVisits(p);
+    }
+
+    function renderProfileVisits(p) {
+      document.getElementById('profile-visits').innerHTML = p.visits.map(v => `
+        <div class="card">
+          <strong style="color:var(--gold); display:block; margin-bottom:8px;">📅 زيارة بتاريخ: ${v.date}</strong>
+          <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">الضغط: <b style="color:var(--text-main)">${v.bp}</b> | النبض: <b style="color:var(--text-main)">${v.hr}</b> | الأكسجين: <b style="color:var(--text-main)">${v.spo2}%</b> | الحرارة: <b style="color:var(--text-main)">${v.temp}</b></div>
+          ${v.complaint ? `<div style="font-size:13px; margin-bottom:6px;"><b>الشكوى:</b> ${v.complaint}</div>` : ''}
+          ${v.echo ? `<div style="background:var(--bg-dark); padding:10px; border-radius:10px; border-right:3px solid var(--gold); font-size:12.5px; margin-bottom:6px; direction:ltr; text-align:left;"><b>Echo Report:</b><br>${v.echo}</div>` : ''}
+          ${v.rx ? `<div style="background:var(--bg-dark); padding:10px; border-radius:10px; font-size:13px; white-space:pre-line;"><b>💊 العلاج:</b>\n${v.rx}</div>` : ''}
+        </div>`).join('');
+    }
+
+    function deletePatientFile(id) { if (confirm('هل أنت متأكد من حذف ملف هذا المريض بالكامل؟')) { db = db.filter(x => x.id !== id); saveDB(); goTab('patients'); } }
+    function saveEchoTemplate() {
+      const title = document.getElementById('echo-title').value.trim(), body = document.getElementById('echo-body').value.trim();
+      if (!title || !body) return alert('أدخل عنوان ونص تشخيص الإيكو');
+      echoBank.unshift({ id: Date.now(), title, body }); saveEchoDB();
+      document.getElementById('echo-title').value = ''; document.getElementById('echo-body').value = ''; renderEchoBank();
+    }
+    function renderEchoBank() {
+      const q = (document.getElementById('search-echo').value || '').toLowerCase();
+      document.getElementById('echo-bank-list').innerHTML = echoBank.filter(e => e.title.toLowerCase().includes(q)).map(e => `
+        <div style="background:var(--bg-dark); border:1px solid var(--border); padding:12px; border-radius:12px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><strong style="color:var(--gold);">${e.title}</strong><button class="btn-gold" style="padding:5px 10px; font-size:12px;" onclick="copyText('${e.body.replace(/'/g, "\\'")}')">📋 نسخ النص</button></div>
+          <div style="font-size:12.5px; color:var(--text-muted); direction:ltr; text-align:left;">${e.body}</div>
+        </div>`).join('');
+    }
+    function filterQuickEcho() {
+      const q = (document.getElementById('quick-echo-search')?.value || '').toLowerCase();
+      document.getElementById('quick-echo-results').innerHTML = echoBank.filter(e => e.title.toLowerCase().includes(q)).map(e => `<div class="chip active" onclick="insertEchoToVisit('${e.body.replace(/'/g, "\\'")}')">+ ${e.title}</div>`).join('');
+    }
+    function insertEchoToVisit(text) { const box = document.getElementById('v-echo-text'); box.value = box.value ? box.value + '\n' + text : text; }
+    function copyText(txt) { navigator.clipboard.writeText(txt); alert('تم نسخ نص تشخيص الإيكو!'); }
+    function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ db, echoBank })], { type: 'application/json' })); a.download = 'clinic-backup-' + new Date().toLocaleDateString('en-CA') + '.json'; a.click(); }
+    function importBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { const d = JSON.parse(ev.target.result); if (d.db) { db = d.db; saveDB(); } if (d.echoBank) { echoBank = d.echoBank; saveEchoDB(); } renderPatientsList(); alert('تمت الاستعادة بنجاح!'); }; r.readAsText(f); }
+    renderPatientsList();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   </script>
 </body>
